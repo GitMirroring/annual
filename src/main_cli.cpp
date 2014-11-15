@@ -19,6 +19,7 @@
 #include "listmodel.h"
 #include "tablemodel.h"
 #include "ioexception.h"
+#include "commandlinearguments.h"
 
 #include <QRunnable>
 #include <QSettings>
@@ -35,19 +36,21 @@ namespace CommandLineColors
 	static const QString unset("\033[0m");
 }
 
-int main_cli()
+int main_cli(const CommandLineArguments& args)
 {
-	QSettings settings;
+	QSettings* settings = args.createSettings(QCoreApplication::instance());
 	QTextStream cerr(stderr, QIODevice::WriteOnly);
 	QTextStream cout(stdout, QIODevice::WriteOnly);
 
-	QString filename = settings.value("file").toString();
-	if (filename.isNull())
+	QString filename = settings->value("file").toString();
+	if (filename.isNull()) {
+		cerr << QObject::tr("The config does not name a database file");
 		return EXIT_FAILURE;
-	int warningDays = settings.value("warningDays").toInt();
-	int criticalDays = settings.value("criticalDays").toInt();
+	}
+	int warningDays = settings->value("warningDays").toInt();
+	int criticalDays = settings->value("criticalDays").toInt();
 
-	QFile f(settings.value("file").toString());
+	QFile f(settings->value("file").toString());
 	if (!f.exists() || !f.open(QIODevice::ReadOnly | QIODevice::Text)
 		|| !f.isReadable())
 	{
@@ -57,12 +60,11 @@ int main_cli()
 
 	try
 	{
-		TableModel tablemodel(settings.value("file").toString());
+		TableModel tablemodel(settings->value("file").toString());
 		ListModel listmodel(&tablemodel);
 
 
-		QStringList arguments = QCoreApplication::arguments();
-		if (arguments.indexOf("-q") != -1)
+		if(args.isQuiet())
 		{
 			if (listmodel.rowCount() == 0)
 				exit(0);

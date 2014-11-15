@@ -21,6 +21,7 @@
 
 #include <QMainWindow>
 #include "tablemodel.h"
+#include "commandlinearguments.h"
 
 class TableModel;
 class QUndoStack;
@@ -36,7 +37,7 @@ class MainWindow:public QMainWindow
 {
   Q_OBJECT
   public:
-	MainWindow(QWidget * parent = 0);
+	MainWindow(const CommandLineArguments& args, QWidget * parent = 0);
         QAction* getRemoveAction();
   public slots:
 	void push(UndoCommand * cmd);

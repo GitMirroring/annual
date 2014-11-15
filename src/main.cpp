@@ -22,39 +22,13 @@
 #include "mainwindow.h"
 #include "config.h"
 
-int main_cli();
 
 #include <QTranslator>
 #include <QLibraryInfo>
 
-static int launchApp(bool commandline)
-{
-	QCoreApplication::setOrganizationName(ORGANIZATION_NAME);
-	QCoreApplication::setOrganizationDomain(ORGANIZATION_DOMAIN);
-	QCoreApplication::setApplicationName(APPLICATION_NAME);
+#include "commandlinearguments.h"
 
-	QTranslator qttranslator;
-	qttranslator.load("qt_" + QLocale::system().name(), QLibraryInfo::location(QLibraryInfo::TranslationsPath));
-	QCoreApplication::instance()->installTranslator(&qttranslator);
-
-
-	QTranslator translator;
-	translator.load(":/translations/" APPLICATION_UNIXNAME "_" + QLocale::system().name());
-	QCoreApplication::instance()->installTranslator(&translator);
-
-	if(commandline)
-			return main_cli();
-	else try
-	{
-		MainWindow w;
-		w.show();
-		return qApp->exec();
-	}
-	catch(int)
-	{
-		return EXIT_FAILURE;
-	}
-}
+int main_cli(const CommandLineArguments& args);
 
 static void showHelp()
 {
@@ -69,38 +43,34 @@ static void showHelp()
 
 int main(int argc, char *argv[])	// TODO: -v -> version!
 {
-	for (int i = 1; i < argc; ++i)
-	{
-		if (strcmp("-q", argv[i]) == 0)
-			continue;
-		if (strcmp("-l", argv[i]) == 0)
-		{
-			QCoreApplication app(argc, argv);
-			return launchApp(true);
-		}
-		if (strcmp("-h", argv[i]) == 0 || strcmp("--help", argv[i]) == 0)
-		{
-			showHelp();
-			return EXIT_SUCCESS;
-		}
-		if (strcmp("-v", argv[i]) == 0 || strcmp("--version", argv[i]) == 0)
-		{
-			QTextStream cout(stdout, QIODevice::WriteOnly);
-			cout << APPLICATION_NAME << " - " << APPLICATION_VERSION << endl
-				<< "Copyright (C) 2011 Dominik Koeppl" << endl
-				<< "License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>" << endl 
-				<< "This is free software: you are free to change and redistribute it." << endl 
-				<< "There is NO WARRANTY, to the extent permitted by law." 
-				<< endl;
-			return EXIT_SUCCESS;
-		}
-
-		QTextStream cerr(stderr, QIODevice::WriteOnly);
-		cerr << QObject::tr("Unknown argument: %1").arg(argv[i]) << endl;
-		showHelp();
-		return EXIT_FAILURE;
-	}
 	QApplication app(argc, argv);
 	app.setWindowIcon(QIcon(":/icons/program.png"));
-	return launchApp(false);
+	QCoreApplication::setOrganizationName(ORGANIZATION_NAME);
+	QCoreApplication::setOrganizationDomain(ORGANIZATION_DOMAIN);
+	QCoreApplication::setApplicationName(APPLICATION_NAME);
+
+	QTranslator qttranslator;
+	qttranslator.load("qt_" + QLocale::system().name(), QLibraryInfo::location(QLibraryInfo::TranslationsPath));
+	QCoreApplication::instance()->installTranslator(&qttranslator);
+
+
+	QTranslator translator;
+	translator.load(":/translations/" APPLICATION_UNIXNAME "_" + QLocale::system().name());
+	QCoreApplication::instance()->installTranslator(&translator);
+
+	CommandLineArguments args;
+
+	if(args.isLight())
+		return main_cli(args);
+	else try
+	{
+		MainWindow w(args);
+		w.show();
+		return qApp->exec();
+	}
+	catch(int)
+	{
+		return EXIT_FAILURE;
+	}
+	return EXIT_SUCCESS;
 }

@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 #
 # annual - Reminder for annual events
 # Keeps track of all your anniversaries and hopefully reminds you at the right time.

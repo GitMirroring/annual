@@ -71,8 +71,8 @@ static bool useWizard(QWidget* parent, QSettings * settings)
 #include <QMenuBar>
 
 
-MainWindow::MainWindow(QWidget * parent):
-QMainWindow(parent), settings(new QSettings(this))
+MainWindow::MainWindow(const CommandLineArguments& args, QWidget* parent):
+QMainWindow(parent), settings(args.createSettings(this))
 {
 	setWindowTitle( APPLICATION_NAME " [*]");
 	if (!settings->value("file").isNull())
