@@ -17,9 +17,13 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+BAS=$(realpath "$(dirname $0)/../..")
+
 sudo apt-get install qtbase5-dev qttools5-dev-tools qttools5-dev debhelper liblog-log4perl-perl libxml-xpath-perl debhelper
-cd `dirname $0` &&
-cd ../..
-cmake . &&
-cp -a dist/debian . &&
+
+mkdir -p "$BAS/build" &&
+cd "$BAS/build" &&
+cmake .. &&
+cp -a "$BAS/dist/debian" "$BAS/build/" &&
+cp -a "$BAS/build/dist/debian/"* "$BAS/build/debian/" 
 fakeroot dh binary
