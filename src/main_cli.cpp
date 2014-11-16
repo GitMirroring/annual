@@ -71,15 +71,17 @@ int main_cli(const CommandLineArguments& args)
 		{
 			QModelIndex index = listmodel.index(i, 0);
 			const int daysleft = listmodel.daysLeft(index);
-			if (daysleft > warningDays)
+			if (daysleft > warningDays) {
+				cout << listmodel.data(index).toString() << endl;
 				continue;
+			}
 			if (daysleft < criticalDays)
 				cout << CommandLineColors::red;
 			else
 				cout << CommandLineColors::yellow;
-			cout << listmodel.data(index).toString() << endl;
+			cout << listmodel.data(index).toString();
+			cout << CommandLineColors::unset << endl;
 		}
-		cout << CommandLineColors::unset;
 		// cout << endl;
 	}
 	catch(const IOException & e)
