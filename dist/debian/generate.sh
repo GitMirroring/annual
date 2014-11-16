@@ -17,6 +17,21 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+realpath() 
+{ 
+	f=$@; 
+	if [ -d "$f" ]; then
+		base="";
+		dir="$f"; 
+	else
+		base="/$(basename "$f")"; 
+		dir=$(dirname "$f");
+	fi; 
+	dir=$(cd "$dir" && /bin/pwd); 
+	echo "$dir$base"
+} 
+
+
 BAS=$(realpath "$(dirname $0)/../..")
 
 sudo apt-get install qtbase5-dev qttools5-dev-tools qttools5-dev debhelper liblog-log4perl-perl libxml-xpath-perl debhelper

@@ -64,13 +64,9 @@ int main_cli(const CommandLineArguments& args)
 		ListModel listmodel(&tablemodel);
 
 
-		if(args.isQuiet())
-		{
-			if (listmodel.rowCount() == 0)
-				exit(0);
-			if (listmodel.daysLeft(listmodel.index(0, 0)) > warningDays)
-				return EXIT_SUCCESS;
-		}
+		if(listmodel.rowCount() == 0) return EXIT_SUCCESS;
+		if(args.isQuiet() && listmodel.daysLeft(listmodel.index(0, 0)) > warningDays)
+			return EXIT_SUCCESS;
 		for (int i = 0; i < listmodel.rowCount(); ++i)
 		{
 			QModelIndex index = listmodel.index(i, 0);
