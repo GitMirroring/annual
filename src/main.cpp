@@ -17,6 +17,7 @@
  */
 
 #include <QApplication>
+#include <QCoreApplication>
 #include <QTextStream>
 
 #include "mainwindow.h"
@@ -25,6 +26,7 @@
 
 #include <QTranslator>
 #include <QLibraryInfo>
+#include <memory>
 
 #include "commandlinearguments.h"
 
@@ -41,10 +43,8 @@ static void showHelp()
 		<< "  -q\t\t" << QObject::tr("Only popup a window if there is something to remind me of") << endl;
 }
 
-int main(int argc, char *argv[])	// TODO: -v -> version!
-{
-	QApplication app(argc, argv);
-	app.setWindowIcon(QIcon(":/icons/program.png"));
+void init_application() {
+	QCoreApplication& app = *QCoreApplication::instance();
 	QCoreApplication::setOrganizationName(ORGANIZATION_NAME);
 	QCoreApplication::setOrganizationDomain(ORGANIZATION_DOMAIN);
 	QCoreApplication::setApplicationName(APPLICATION_NAME);
@@ -58,11 +58,22 @@ int main(int argc, char *argv[])	// TODO: -v -> version!
 	translator.load(":/translations/" APPLICATION_UNIXNAME "_" + QLocale::system().name());
 	QCoreApplication::instance()->installTranslator(&translator);
 
+}
+
+int main(int argc, char *argv[])	// TODO: -v -> version!
+{
+	std::auto_ptr<QCoreApplication> app(new QCoreApplication(argc, argv));
+	init_application();
+
 	CommandLineArguments args;
 
 	if(args.isLight())
 		return main_cli(args);
-	else try
+	app.reset();
+	QApplication appgui(argc,argv);
+	appgui.setWindowIcon(QIcon(":/icons/program.png"));
+	init_application();
+	try
 	{
 		MainWindow w(args);
 		w.show();
