@@ -72,7 +72,8 @@ int main_cli(const CommandLineArguments& args)
 			QModelIndex index = listmodel.index(i, 0);
 			const int daysleft = listmodel.daysLeft(index);
 			if (daysleft > warningDays) {
-				cout << listmodel.data(index).toString() << endl;
+				if(!args.isQuiet())
+					cout << listmodel.data(index).toString() << endl;
 				continue;
 			}
 			if (daysleft < criticalDays)
