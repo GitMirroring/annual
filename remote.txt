@@ -1,0 +1,1 @@
+savannah     domi@git.savannah.nongnu.org:/srv/git/annual.git
